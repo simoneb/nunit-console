@@ -55,6 +55,19 @@ jobs:
             10.0.x
             11.0.x
 
+      # EXPERIMENT: cache NuGet downloads (global packages, HTTP cache) and the
+      # Cake addins and tools, so restore and the package tests' installs hit
+      # the cache instead of the feeds.
+      - name: 💾 Cache NuGet
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.nuget/packages
+            ~/AppData/Local/NuGet/v3-cache
+            tools
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', '*.cake', '.config/dotnet-tools.json', 'NuGet.config') }}
+          restore-keys: nuget-${{ runner.os }}-
+
       - name: 🛠️ Install dotnet tools
         run: dotnet tool restore
 
